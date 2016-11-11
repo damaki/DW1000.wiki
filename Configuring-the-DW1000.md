@@ -1,10 +1,10 @@
 Before the DW1000 can be used it must be initialized and configured. Luckily, the DecaDriver provides a couple of subprograms to do just that! They are explained on this page.
 
 # Initializing the driver
-The driver is initialized using the ``DecaDriver.Driver.Initialize`` procedure. This is typically called once after each time the radio is reset (e.g. once on program startup). Here's a example of its typical use:
+The driver is initialized using the ``DecaDriver.Core.Driver.Initialize`` procedure. This is typically called once after each time the radio is reset (e.g. once on program startup). Here's a example of its typical use:
 
 ```Ada
-DecaDriver.Driver.Initialize
+DecaDriver.Core.Driver.Initialize
    (Load_Antenna_Delay  => True,
     Load_XTAL_Trim      => True,
     Load_UCode_From_ROM => True);
@@ -17,11 +17,11 @@ The parameters to ``Initialize`` have the following meaning:
 
 # Configuring the driver
 
-The ``DecaDriver.Driver.Configure`` is used to configure the DW1000 transmitter and receiver to operate with specific settings (UWB channel, data rate, etc...). An example is shown below:
+The ``DecaDriver.Core.Driver.Configure`` is used to configure the DW1000 transmitter and receiver to operate with specific settings (UWB channel, data rate, etc...). An example is shown below:
 
 ```Ada
-DecaDriver.Driver.Configure
-   (DecaDriver.Configuration_Type'
+DecaDriver.Core.Driver.Configure
+   (DecaDriver.Core.Configuration_Type'
        (Channel             => 1,
         PRF                 => PRF_16MHz,
         Tx_Preamble_Length  => PLEN_64,
