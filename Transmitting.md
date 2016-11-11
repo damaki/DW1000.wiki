@@ -12,19 +12,19 @@ declare
    Packet : constant DW1000.Types.Byte_Array (1 .. 100) := (others 16#AA#);
 begin
    --  Load the packet into the radio
-   DecaDriver.Transmitter.Set_Tx_Data
+   DecaDriver.Tx.Transmitter.Set_Tx_Data
       (Data   => Packet,
        Offset => 0);
-   DecaDriver.Transmitter.Set_Tx_Frame_Length
+   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
       (Length => Packet'Length,
        Offset => 0);
 
    --  Tell the radio to start transmitting now.
    --  (and don't enable the receiver after transmitting).
-   DecaDriver.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
+   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
 
    --  Delay until the radio has finished sending the packet
-   DecaDriver.Transmitter.Wait_For_Tx_Complete;
+   DecaDriver.Tx.Transmitter.Wait_For_Tx_Complete;
 end;
 ```
 
@@ -37,26 +37,26 @@ declare
 
    Rx_Packet        : DW1000.Types.Byte_Array (1 .. 1024);
    Rx_Packet_Length : DecaDriver.Frame_Length_Number;
-   Rx_Frame_Info    : DecaDriver.Frame_Info_Type;
-   Rx_Status        : DecaDriver.Rx_Status_Type;
+   Rx_Frame_Info    : DecaDriver.Rx.Frame_Info_Type;
+   Rx_Status        : DecaDriver.Rx.Rx_Status_Type;
    Rx_Overrun       : Boolean;
 begin
    --  Load the packet into the radio
-   DecaDriver.Transmitter.Set_Tx_Data
+   DecaDriver.Tx.Transmitter.Set_Tx_Data
       (Data   => Packet,
        Offset => 0);
-   DecaDriver.Transmitter.Set_Tx_Frame_Length
+   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
       (Length => Packet'Length,
        Offset => 0);
 
    --  Tell the radio to start transmitting now.
-   DecaDriver.Transmitter.Start_Tx_Immediate (Rx_After_Tx => True);
+   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => True);
 
    --  Delay until the radio has finished sending the packet
-   DecaDriver.Transmitter.Wait_For_Tx_Complete;
+   DecaDriver.Tx.Transmitter.Wait_For_Tx_Complete;
 
    --  Delay until the acknowledgement packet has been received
-   DecaDriver.Receiver.Wait
+   DecaDriver.Rx.Receiver.Wait
       (Frame      => Rx_Packet,
        Length     => Rx_Packet_Length,
        Frame_Info => Rx_Frame_Info,
@@ -64,7 +64,7 @@ begin
        Overrun    => Rx_Overrun);
 
    --  Process the received packet.
-   if Rx_Status = DecaDriver.Success then
+   if Rx_Status = DecaDriver.Rx.Success then
       Process_Packet (Frame (1 .. Rx_Packet_Length));
    end if;
 end;
@@ -79,29 +79,29 @@ declare
    Second_Packet : constant DW1000.Types.Byte_Array (1 .. 100) := (others 16#55#);
 begin
    --  Load the first packet into the radio
-   DecaDriver.Transmitter.Set_Tx_Data
+   DecaDriver.Tx.Transmitter.Set_Tx_Data
       (Data   => First_Packet,
        Offset => 0);
-   DecaDriver.Transmitter.Set_Tx_Frame_Length
+   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
       (Length => First_Packet'Length,
        Offset => 0);
 
    --  Start sending the first packet
-   DecaDriver.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
+   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
 
    --  While the first packet is sending, load the second packet into 
    --  another part of the transmit buffer.
-   DecaDriver.Transmitter.Set_Tx_Data
+   DecaDriver.Tx.Transmitter.Set_Tx_Data
       (Data   => Second_Packet,
        Offset => 100);
 
    --  Delay until the radio has finished sending the first packet
-   DecaDriver.Transmitter.Wait_For_Tx_Complete;
+   DecaDriver.Tx.Transmitter.Wait_For_Tx_Complete;
 
    --  Start sending the second packet
-   DecaDriver.Transmitter.Set_Tx_Frame_Length
+   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
       (Length => Second_Packet'Length,
        Offset => 100);
-   DecaDriver.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
+   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
 end;
 ```
