@@ -12,19 +12,20 @@ declare
    Packet : constant DW1000.Types.Byte_Array (1 .. 100) := (others 16#AA#);
 begin
    --  Load the packet into the radio
-   DecaDriver.Tx.Transmitter.Set_Tx_Data
+   DW1000.Driver.Set_Tx_Data
       (Data   => Packet,
        Offset => 0);
-   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
+   DW1000.Driver.Set_Tx_Frame_Length
       (Length => Packet'Length,
        Offset => 0);
 
    --  Tell the radio to start transmitting now.
    --  (and don't enable the receiver after transmitting).
-   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
+   DecaDriver.Driver.Start_Tx_Immediate (Rx_After_Tx     => False,
+                                         Auto_Append_FCS => False);
 
    --  Delay until the radio has finished sending the packet
-   DecaDriver.Tx.Transmitter.Wait_For_Tx_Complete;
+   Ada.Synchronous_Task_Control.Suspend_Until_True(DecaDriver.Tx_Complete_Flag);
 end;
 ```
 
@@ -37,26 +38,27 @@ declare
 
    Rx_Packet        : DW1000.Types.Byte_Array (1 .. 1024);
    Rx_Packet_Length : DecaDriver.Frame_Length_Number;
-   Rx_Frame_Info    : DecaDriver.Rx.Frame_Info_Type;
-   Rx_Status        : DecaDriver.Rx.Rx_Status_Type;
+   Rx_Frame_Info    : DecaDriver.Frame_Info_Type;
+   Rx_Status        : DecaDriver.Rx_Status_Type;
    Rx_Overrun       : Boolean;
 begin
    --  Load the packet into the radio
-   DecaDriver.Tx.Transmitter.Set_Tx_Data
+   DW1000.Driver.Set_Tx_Data
       (Data   => Packet,
        Offset => 0);
-   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
+   DW1000.Driver.Set_Tx_Frame_Length
       (Length => Packet'Length,
        Offset => 0);
 
    --  Tell the radio to start transmitting now.
-   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => True);
+   DecaDriver.Driver.Start_Tx_Immediate (Rx_After_Tx     => True,
+                                         Auto_Append_FCS => False);
 
    --  Delay until the radio has finished sending the packet
-   DecaDriver.Tx.Transmitter.Wait_For_Tx_Complete;
+   Ada.Synchronous_Task_Control.Suspend_Until_True(DecaDriver.Tx_Complete_Flag);
 
    --  Delay until the acknowledgement packet has been received
-   DecaDriver.Rx.Receiver.Wait
+   DecaDriver.Driver.Rx_Wait
       (Frame      => Rx_Packet,
        Length     => Rx_Packet_Length,
        Frame_Info => Rx_Frame_Info,
@@ -64,7 +66,7 @@ begin
        Overrun    => Rx_Overrun);
 
    --  Process the received packet.
-   if Rx_Status = DecaDriver.Rx.Success then
+   if Rx_Status = DecaDriver.Success then
       Process_Packet (Frame (1 .. Rx_Packet_Length));
    end if;
 end;
@@ -79,29 +81,31 @@ declare
    Second_Packet : constant DW1000.Types.Byte_Array (1 .. 100) := (others 16#55#);
 begin
    --  Load the first packet into the radio
-   DecaDriver.Tx.Transmitter.Set_Tx_Data
+   DW1000.Driver.Set_Tx_Data
       (Data   => First_Packet,
        Offset => 0);
-   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
+   DW1000.Driver.Set_Tx_Frame_Length
       (Length => First_Packet'Length,
        Offset => 0);
 
    --  Start sending the first packet
-   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
+   DecaDriver.Driver.Start_Tx_Immediate (Rx_After_Tx     => False,
+                                         Auto_Append_FCS => False);
 
    --  While the first packet is sending, load the second packet into 
    --  another part of the transmit buffer.
-   DecaDriver.Tx.Transmitter.Set_Tx_Data
+   DW1000.Driver.Set_Tx_Data
       (Data   => Second_Packet,
        Offset => 100);
 
    --  Delay until the radio has finished sending the first packet
-   DecaDriver.Tx.Transmitter.Wait_For_Tx_Complete;
+   Ada.Synchronous_Task_Control.Suspend_Until_True(DecaDriver.Tx_Complete_Flag);
 
    --  Start sending the second packet
-   DecaDriver.Tx.Transmitter.Set_Tx_Frame_Length
+   DW1000.Driver.Set_Tx_Frame_Length
       (Length => Second_Packet'Length,
        Offset => 100);
-   DecaDriver.Tx.Transmitter.Start_Tx_Immediate (Rx_After_Tx => False);
+   DecaDriver.Driver.Start_Tx_Immediate (Rx_After_Tx     => False,
+                                         Auto_Append_FCS => False);
 end;
 ```
